@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#3A2728">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="McB">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Tu studio de contenido viral para Instagram">
+<title>McB — Que publico hoy</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#FAF6F0;--blush:#E8C4B8;--rose:#C4796A;--deep:#3A2728;--plum:#6B3D4E;
+  --gold:#C9A96E;--sage:#8FA68C;--muted:#7A6A6B;--border:#EAD8D0;
+  --white:#FFFFFF;--text:#2D1F20;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html{height:100%;background:var(--deep)}
+body{
+  height:100%;overflow:hidden;
+  font-family:'DM Sans',sans-serif;color:var(--text);
+  background:var(--cream);
+  display:flex;flex-direction:column;
+  max-width:430px;margin:0 auto;
+  position:relative;
+}
+
+/* STATUS BAR SPACER — respeta el notch */
+.statusbar-spacer{
+  height:calc(44px + var(--safe-top));
+  background:var(--deep);
+  flex-shrink:0;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 24px 10px;
+}
+.statusbar-spacer .time{font-size:15px;font-weight:600;color:white;letter-spacing:0.3px}
+.statusbar-spacer .icons{display:flex;gap:6px;align-items:center}
+.statusbar-spacer .icons span{width:6px;height:6px;border-radius:50%;background:var(--blush)}
+
+/* SCREENS */
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;display:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.screen.active{display:block}
+.screen::-webkit-scrollbar{display:none}
+
+/* BOTTOM NAV — respeta home indicator */
+.bottomnav{
+  height:calc(64px + var(--safe-bottom));
+  background:var(--deep);
+  display:flex;align-items:flex-start;justify-content:space-around;
+  flex-shrink:0;padding-top:8px;
+  border-top:1px solid rgba(255,255,255,0.08);
+}
+.navitem{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;padding:6px 12px;border-radius:12px;
+  transition:all 0.2s;flex:1;
+}
+.navitem svg{width:22px;height:22px;stroke:rgba(255,255,255,0.35);stroke-width:1.5;fill:none;transition:stroke 0.2s}
+.navitem span{font-size:10px;color:rgba(255,255,255,0.35);font-weight:500;letter-spacing:0.5px;text-transform:uppercase;transition:color 0.2s}
+.navitem.active svg{stroke:var(--gold)}
+.navitem.active span{color:var(--gold)}
+
+/* INSTALL BANNER */
+.install-banner{
+  display:none;position:fixed;bottom:calc(72px + var(--safe-bottom));left:50%;
+  transform:translateX(-50%);
+  background:var(--deep);color:white;
+  padding:12px 20px;border-radius:16px;
+  font-size:13px;font-weight:500;
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+  z-index:200;width:calc(100% - 32px);max-width:390px;
+  align-items:center;gap:12px;
+}
+.install-banner.show{display:flex}
+.install-banner span{flex:1;line-height:1.4}
+.install-btn{
+  background:var(--gold);border:none;border-radius:20px;
+  padding:8px 14px;font-size:12px;font-weight:700;
+  color:var(--deep);cursor:pointer;white-space:nowrap;
+  font-family:'DM Sans',sans-serif;
+}
+.install-close{
+  background:none;border:none;color:rgba(255,255,255,0.5);
+  font-size:18px;cursor:pointer;padding:0 4px;
+}
+
+/* HOME */
+.home-header{
+  background:linear-gradient(160deg,var(--deep) 0%,var(--plum) 55%,var(--rose) 100%);
+  padding:28px 24px 32px;position:relative;overflow:hidden;
+}
+.home-header::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(201,169,110,0.2) 0%,transparent 70%)}
+.home-header::after{content:'';position:absolute;bottom:-20px;left:-20px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(232,196,184,0.1) 0%,transparent 70%)}
+.greeting-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:6px}
+.greeting-name{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:white;line-height:1.1;margin-bottom:4px}
+.greeting-name em{font-style:italic;color:var(--blush)}
+.greeting-sub{font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:24px}
+.header-stats{display:flex}
+.hstat{flex:1;text-align:center;border-right:1px solid rgba(255,255,255,0.12)}
+.hstat:last-child{border-right:none}
+.hstat-num{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--gold);line-height:1}
+.hstat-label{font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.home-body{padding:24px}
+.section-label{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:14px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.qcard{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:18px 16px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+.qcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--rose),var(--gold))}
+.qcard:active{transform:scale(0.97)}
+.qcard-icon{font-size:22px;margin-bottom:8px}
+.qcard h4{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--deep);margin-bottom:4px}
+.qcard p{font-size:11px;color:var(--muted);line-height:1.5}
+.idea-del-dia{background:linear-gradient(135deg,var(--deep),var(--plum));border-radius:20px;padding:22px;margin-bottom:28px;position:relative;overflow:hidden}
+.idea-del-dia::before{content:'"';font-family:'Cormorant Garamond',serif;font-size:100px;color:rgba(232,196,184,0.15);position:absolute;top:-15px;right:16px;line-height:1}
+.idea-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(201,169,110,0.2);border:1px solid rgba(201,169,110,0.3);border-radius:20px;padding:4px 12px;margin-bottom:12px}
+.idea-badge span{font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+.idea-text{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:white;line-height:1.5;font-style:italic;margin-bottom:14px}
+.idea-btn{background:var(--gold);border:none;border-radius:20px;padding:8px 18px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--deep);cursor:pointer}
+.mot-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;align-items:center;gap:14px}
+.mot-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--rose),var(--plum));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.mot-text h4{font-size:13px;font-weight:600;color:var(--deep);margin-bottom:3px}
+.mot-text p{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* IDEAS */
+.ideas-header{background:var(--deep);padding:28px 24px 24px}
+.ideas-header h1{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:white;margin-bottom:4px}
+.ideas-header h1 em{font-style:italic;color:var(--blush)}
+.ideas-header p{font-size:13px;color:rgba(255,255,255,0.5)}
+.search-wrap{padding:16px 24px;background:var(--cream);border-bottom:1px solid var(--border);position:relative}
+.search-input{width:100%;background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:11px 16px 11px 40px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;-webkit-appearance:none}
+.search-input:focus{border-color:var(--rose)}
+.search-ico{position:absolute;left:36px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted)}
+.filter-scroll{display:flex;gap:8px;padding:14px 24px;overflow-x:auto;background:var(--cream);border-bottom:1px solid var(--border)}
+.filter-scroll::-webkit-scrollbar{display:none}
+.ftag{background:var(--white);border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;font-weight:500;transition:all 0.2s}
+.ftag.active{background:var(--rose);color:white;border-color:var(--rose)}
+.ideas-list{padding:16px 24px}
+.idea-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:12px;transition:all 0.2s}
+.idea-card:active{transform:scale(0.98)}
+.idea-num{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--rose);margin-bottom:6px}
+.idea-card h4{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--deep);margin-bottom:8px}
+.idea-hook{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:10px;line-height:1.5}
+.idea-tags-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.itag{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600}
+.t-emocional{background:#FDEAEA;color:#C4485A}
+.t-autoridad{background:#EAF0FD;color:#3A67C4}
+.t-polemica{background:#FDF0EA;color:#C47A3A}
+.t-curiosidad{background:#EAF5EA;color:#3A8C50}
+.t-viral{background:#F0EAF5;color:#6B3D4E}
+.expand-btn{background:none;border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:11px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500}
+.idea-detail{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.idea-card.open .idea-detail{display:block}
+.detail-row{margin-bottom:12px}
+.detail-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.detail-val{font-size:13px;color:var(--text);line-height:1.6}
+.caption-preview{background:var(--cream);border-left:3px solid var(--rose);border-radius:0 8px 8px 0;padding:12px 14px;font-size:12px;color:var(--text);line-height:1.7;font-style:italic}
+.copy-cap{display:flex;justify-content:flex-end;margin-top:8px}
+.copy-cap-btn{background:var(--rose);border:none;border-radius:20px;padding:6px 14px;font-size:11px;color:white;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600}
+
+/* CAPTIONS */
+.caps-header{background:linear-gradient(135deg,var(--plum),var(--deep));padding:28px 24px 24px}
+.caps-header h1{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:white;margin-bottom:4px}
+.caps-header h1 em{font-style:italic;color:var(--blush)}
+.caps-header p{font-size:13px;color:rgba(255,255,255,0.5)}
+.caps-list{padding:16px 24px}
+.cap-card{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.cap-card::after{content:'"';font-family:'Cormorant Garamond',serif;font-size:80px;color:var(--blush);opacity:0.25;position:absolute;top:-8px;right:16px;line-height:1}
+.cap-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--rose);margin-bottom:14px}
+.cap-body{font-size:13px;line-height:1.85;color:var(--text);white-space:pre-line;position:relative;z-index:1}
+.cap-techniques{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tech-badge{background:var(--cream);border:1px solid var(--border);color:var(--muted);font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500}
+.cap-copy{display:flex;justify-content:flex-end;margin-top:12px}
+.cap-copy-btn{background:none;border:1.5px solid var(--rose);border-radius:20px;padding:7px 18px;font-size:12px;font-weight:600;color:var(--rose);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.cap-copy-btn.done{background:var(--rose);color:white}
+
+/* PLAN */
+.plan-header{background:linear-gradient(135deg,#2A3828,#4A6A48);padding:28px 24px 24px}
+.plan-header h1{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:white;margin-bottom:4px}
+.plan-header h1 em{font-style:italic;color:var(--blush)}
+.plan-header p{font-size:13px;color:rgba(255,255,255,0.5)}
+.plan-body{padding:16px 24px}
+.day-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:12px}
+.day-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.day-emoji{width:42px;height:42px;border-radius:12px;background:var(--deep);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.day-info h4{font-size:15px;font-weight:600;color:var(--deep)}
+.day-info span{font-size:10px;color:var(--rose);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.content-chips{display:flex;flex-direction:column;gap:8px}
+.chip{border-radius:10px;padding:10px 12px}
+.chip-reel{background:#F0F4FF}
+.chip-carrusel{background:#FFF0F5}
+.chip-stories{background:#F0FFF4}
+.chip-type{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.chip-reel .chip-type{color:#4A67C4}
+.chip-carrusel .chip-type{color:var(--rose)}
+.chip-stories .chip-type{color:#3A8C50}
+.chip-text{font-size:12px;color:var(--text);line-height:1.5}
+
+/* PERFIL */
+.perfil-header{background:var(--deep);padding:28px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--plum));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:white;border:3px solid var(--gold);margin-bottom:12px}
+.perfil-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:white;margin-bottom:4px}
+.perfil-handle{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:20px}
+.perfil-stats{display:flex;gap:0;width:100%;background:rgba(255,255,255,0.06);border-radius:14px;padding:16px 0}
+.ps{flex:1;text-align:center;border-right:1px solid rgba(255,255,255,0.1)}
+.ps:last-child{border-right:none}
+.ps-num{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold)}
+.ps-lbl{font-size:10px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.perfil-body{padding:24px}
+.setting-group{margin-bottom:24px}
+.setting-title{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.setting-row{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.setting-item{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer}
+.setting-item:last-child{border-bottom:none}
+.setting-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.si-rose{background:#FFF0EE}.si-gold{background:#FFF8EE}.si-sage{background:#F0F5F0}.si-plum{background:#F5EEF8}
+.setting-label{flex:1;font-size:14px;font-weight:500;color:var(--deep)}
+.setting-arrow{font-size:18px;color:var(--muted)}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(88px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(20px);background:var(--deep);color:white;font-size:13px;font-weight:500;padding:10px 20px;border-radius:20px;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;z-index:300}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- STATUS BAR -->
+<div class="statusbar-spacer">
+  <span class="time" id="clock">9:41</span>
+  <div class="icons"><span></span><span></span><span></span></div>
+</div>
+
+<!-- SCREENS -->
+<div class="screen active" id="scr-home">
+  <div class="home-header">
+    <div class="greeting-label">✦ McB · Que publico hoy</div>
+    <div class="greeting-name">Hola, <em>Blanca</em></div>
+    <div class="greeting-sub">Tu studio de contenido viral</div>
+    <div class="header-stats">
+      <div class="hstat"><div class="hstat-num">30</div><div class="hstat-label">Ideas</div></div>
+      <div class="hstat"><div class="hstat-num">12</div><div class="hstat-label">Captions</div></div>
+      <div class="hstat"><div class="hstat-num">7</div><div class="hstat-label">Días plan</div></div>
+      <div class="hstat"><div class="hstat-num">5</div><div class="hstat-label">Pilares</div></div>
+    </div>
+  </div>
+  <div class="home-body">
+    <div class="section-label">Acceso rápido</div>
+    <div class="quick-grid">
+      <div class="qcard" onclick="goTo('scr-ideas')"><div class="qcard-icon">🎬</div><h4>Ideas de Reel</h4><p>30 ideas con gancho, desarrollo y CTA</p></div>
+      <div class="qcard" onclick="goTo('scr-captions')"><div class="qcard-icon">✍️</div><h4>Captions</h4><p>12 textos listos para copiar</p></div>
+      <div class="qcard" onclick="goTo('scr-plan')"><div class="qcard-icon">📅</div><h4>Plan Semanal</h4><p>Qué publicar cada día</p></div>
+      <div class="qcard" onclick="goTo('scr-perfil')"><div class="qcard-icon">📊</div><h4>Mi Estrategia</h4><p>5 pilares editoriales</p></div>
+    </div>
+    <div class="idea-del-dia">
+      <div class="idea-badge"><span>💡 Idea del día</span></div>
+      <div class="idea-text" id="idea-rotativa">"Las mujeres que brillan a los 40 no encontraron la fórmula perfecta. Aprendieron a confiar en la suya."</div>
+      <button class="idea-btn" onclick="nuevaIdea()">Nueva idea ↻</button>
+    </div>
+    <div class="section-label">Tu momento</div>
+    <div class="mot-card">
+      <div class="mot-icon">✨</div>
+      <div class="mot-text"><h4>Consistencia es viralidad</h4><p>Las cuentas que crecen publican con ritmo, no con suerte. Tienes todo aquí.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="scr-ideas">
+  <div class="ideas-header"><h1>30 Ideas <em>Virales</em></h1><p>Ganchos, desarrollo y CTA listos para grabar</p></div>
+  <div class="search-wrap">
+    <span class="search-ico">🔍</span>
+    <input class="search-input" type="search" placeholder="Buscar ideas..." oninput="searchIdeas(this.value)">
+  </div>
+  <div class="filter-scroll">
+    <div class="ftag active" onclick="filterTag('all',this)">Todas</div>
+    <div class="ftag" onclick="filterTag('emocional',this)">💗 Emocional</div>
+    <div class="ftag" onclick="filterTag('autoridad',this)">🔬 Autoridad</div>
+    <div class="ftag" onclick="filterTag('polemica',this)">🔥 Polémica</div>
+    <div class="ftag" onclick="filterTag('curiosidad',this)">🧩 Curiosidad</div>
+    <div class="ftag" onclick="filterTag('viral',this)">⚡ Viral</div>
+  </div>
+  <div class="ideas-list" id="ideas-list"></div>
+</div>
+
+<div class="screen" id="scr-captions">
+  <div class="caps-header"><h1>Captions <em>Persuasivos</em></h1><p>12 textos con técnicas de conversión probadas</p></div>
+  <div class="caps-list" id="caps-list"></div>
+</div>
+
+<div class="screen" id="scr-plan">
+  <div class="plan-header"><h1>Plan <em>Semanal</em></h1><p>Reel · Carrusel · Stories — cada día</p></div>
+  <div class="plan-body" id="plan-body"></div>
+</div>
+
+<div class="screen" id="scr-perfil">
+  <div class="perfil-header">
+    <div class="avatar">B</div>
+    <div class="perfil-name">Blanca Nieves Rodríguez</div>
+    <div class="perfil-handle">@blancanievesrodriguezcosmetica</div>
+    <div class="perfil-stats">
+      <div class="ps"><div class="ps-num">30</div><div class="ps-lbl">Ideas</div></div>
+      <div class="ps"><div class="ps-num">12</div><div class="ps-lbl">Captions</div></div>
+      <div class="ps"><div class="ps-num">5</div><div class="ps-lbl">Pilares</div></div>
+    </div>
+  </div>
+  <div class="perfil-body">
+    <div class="setting-group">
+      <div class="setting-title">Mis 5 Pilares Editoriales</div>
+      <div class="setting-row">
+        <div class="setting-item"><div class="setting-icon si-rose">🧬</div><div class="setting-label">Autoridad · 3×/semana</div><span class="setting-arrow">›</span></div>
+        <div class="setting-item"><div class="setting-icon si-gold">🎭</div><div class="setting-label">Entretenimiento · 2×</div><span class="setting-arrow">›</span></div>
+        <div class="setting-item"><div class="setting-icon si-sage">⭐</div><div class="setting-label">Prueba Social · 2×</div><span class="setting-arrow">›</span></div>
+        <div class="setting-item"><div class="setting-icon si-plum">🎬</div><div class="setting-label">Detrás de Cámaras · 1×</div><span class="setting-arrow">›</span></div>
+        <div class="setting-item"><div class="setting-icon si-rose">💫</div><div class="setting-label">Conversión · 1×</div><span class="setting-arrow">›</span></div>
+      </div>
+    </div>
+    <div class="setting-group">
+      <div class="setting-title">Métricas clave 2026</div>
+      <div class="setting-row">
+        <div class="setting-item"><div class="setting-icon si-gold">🔖</div><div class="setting-label">Guardados · Meta &gt;3%</div><span class="setting-arrow">›</span></div>
+        <div class="setting-item"><div class="setting-icon si-rose">📤</div><div class="setting-label">Compartidos · Prioridad</div><span class="setting-arrow">›</span></div>
+        <div class="setting-item"><div class="setting-icon si-sage">⏱️</div><div class="setting-label">Retención · 70%+ en Reels</div><span class="setting-arrow">›</span></div>
+        <div class="setting-item"><div class="setting-icon si-plum">💬</div><div class="setting-label">Comentarios · 1as 2h</div><span class="setting-arrow">›</span></div>
+      </div>
+    </div>
+    <div class="setting-group">
+      <div class="setting-title">Lo que SÍ funciona</div>
+      <div class="setting-row">
+        <div class="setting-item"><div class="setting-icon si-sage">✅</div><div class="setting-label">Cara real, sin filtros pesados</div></div>
+        <div class="setting-item"><div class="setting-icon si-sage">✅</div><div class="setting-label">Narrativa personal + solución</div></div>
+        <div class="setting-item"><div class="setting-icon si-sage">✅</div><div class="setting-label">CTA específico en cada post</div></div>
+        <div class="setting-item"><div class="setting-icon si-sage">✅</div><div class="setting-label">Stories con stickers semanales</div></div>
+      </div>
+    </div>
+    <div class="setting-group">
+      <div class="setting-title">Instalar app</div>
+      <div class="setting-row">
+        <div class="setting-item" onclick="triggerInstall()"><div class="setting-icon si-gold">📲</div><div class="setting-label">Añadir a pantalla de inicio</div><span class="setting-arrow">›</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="install-banner">
+  <span>📲 Instala McB en tu móvil y úsala sin internet</span>
+  <button class="install-btn" onclick="triggerInstall()">Instalar</button>
+  <button class="install-close" onclick="hideBanner()">✕</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottomnav">
+  <div class="navitem active" onclick="navTo('scr-home',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Inicio</span>
+  </div>
+  <div class="navitem" onclick="navTo('scr-ideas',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span>Ideas</span>
+  </div>
+  <div class="navitem" onclick="navTo('scr-captions',this)">
+    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Captions</span>
+  </div>
+  <div class="navitem" onclick="navTo('scr-plan',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Plan</span>
+  </div>
+  <div class="navitem" onclick="navTo('scr-perfil',this)">
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>Perfil</span>
+  </div>
+</div>
+
+<script>
+// ── DATOS ──────────────────────────────────────────────
+const ideas=[
+  {num:1,title:"El ingrediente del super que vale más que tu crema de lujo",hook:"Lo que ninguna marca de cosmética quiere que sepas: hay un ingrediente por €2 que supera a cremas de €80.",desarrollo:"Muestra el ingrediente (ej. niacinamida, ácido hialurónico puro), compara precios, explica por qué funciona.",cta:"¿Lo conocías? Guárdalo antes de tu próxima compra.",caption:"Voy al supermercado. A buscar lo que no te quieren vender.",tags:["polemica","curiosidad","viral"]},
+  {num:2,title:"Mi rutina sin filtros a los 47 años",hook:"Esta soy yo. Sin filtros. Sin edición. Sin mentiras.",desarrollo:"Reel auténtico, luz natural, mostrar piel real, explicar la rutina paso a paso con voz en off.",cta:"¿Te atreves a mostrar tu piel real? Etiquétame.",caption:"La piel real es la más poderosa de todas. La mía tiene historia.",tags:["emocional","viral"]},
+  {num:3,title:"Lo que tu esteticista no te dice para que vuelvas",hook:"Llevo 20 años en el mundo de la cosmética. Hay cosas que no se dicen.",desarrollo:"Desmonta el mito del producto que solo funciona si lo compras en cabina. Da alternativa real en casa.",cta:"Sigue mi cuenta si quieres saber más sin rodeos.",caption:"La verdad sobre tu piel cabe en 30 segundos. Aquí va.",tags:["polemica","autoridad","viral"]},
+  {num:4,title:"Por qué el retinol te está envejeciendo si lo usas mal",hook:"El retinol puede ser tu mejor amigo o tu peor enemigo. Depende de una cosa.",desarrollo:"Explica el error más común: uso de día, concentración errónea, sin protección solar.",cta:"Guarda este video antes de tu próxima rutina nocturna.",caption:"El secreto no es qué usas. Es cómo lo usas.",tags:["autoridad","curiosidad"]},
+  {num:5,title:"A los 40 te das cuenta de algo que con 25 jamás entenderías",hook:"Hay algo que cambia cuando cruzas los 40. Y no es solo la piel.",desarrollo:"Reflexión auténtica sobre autoconocimiento, autocuidado consciente, la libertad de ya no necesitar aprobación.",cta:"Comenta cuántos años tienes y qué te ha liberado.",caption:"La mejor versión de ti no fue la de 25. Es la de ahora.",tags:["emocional","viral"]},
+  {num:6,title:"Farmacia vs lujo: resultado real a los 30 días",hook:"Compré las dos. Las usé durante 30 días. El resultado me sorprendió.",desarrollo:"Muestra ambas cremas, explica ingredientes activos, conclusión honesta y matizada.",cta:"¿Cuál usarías tú? Comenta abajo.",caption:"El precio no compra resultados. Los ingredientes sí.",tags:["polemica","autoridad","curiosidad"]},
+  {num:7,title:"La crema contorno de ojos es una estafa… o no",hook:"Llevo años escuchando esto. Hoy lo resuelvo.",desarrollo:"Analiza si los contornos tienen ingredientes distintos al sérum facial. Da la respuesta honesta con matices.",cta:"Guárdalo y comparte con tu amiga que gasta 60€ en contorno.",caption:"Una pregunta, una respuesta clara. Así de fácil.",tags:["polemica","curiosidad","viral"]},
+  {num:8,title:"8 minutos. Mi ritual sagrado de piel",hook:"Son 8 minutos al día. En esos 8 minutos el mundo espera.",desarrollo:"Reel en tiempo real, sin cortes, con voz en off íntima. Cada paso, la textura, el ritual.",cta:"¿Cuánto dura tu ritual? Cuéntame en comentarios.",caption:"8 minutos donde la única que importa soy yo.",tags:["emocional","viral"]},
+  {num:9,title:"POV: tu amiga te pide consejo y llevas 20 años estudiando",hook:"Cuando alguien me dice: pero si es cara, tiene que ser mejor.",desarrollo:"Formato humor + autoridad. Reacción con educación, enseñar cómo funcionan los activos.",cta:"Sígueme si quieres una amiga que te dice la verdad.",caption:"Lo que le digo a mis amigas que no te dirá ninguna publicidad.",tags:["viral","emocional"]},
+  {num:10,title:"5 señales de que tu piel no está hidratada de verdad",hook:"Muchas mujeres usan hidratante a diario y su piel sigue deshidratada. Aquí el por qué.",desarrollo:"Lista visual: tirantez, líneas finas, aspecto apagado. Diferencia entre hidratación y oclusión.",cta:"Guarda esto y revisa tu piel esta noche.",caption:"Más hidratante no siempre significa más hidratación.",tags:["autoridad","curiosidad"]},
+  {num:11,title:"Antes/después honesto: 6 meses de constancia sin magia",hook:"No hay milagros. Hay constancia. Este es mi antes y después real.",desarrollo:"Mostrar evolución real, explicar qué cambió, foco en el proceso no en el resultado.",cta:"¿Estás empezando tu rutina? Escríbeme y te ayudo.",caption:"La piel que tienes hoy es la suma de lo que le has dado. Empecemos.",tags:["emocional","viral","autoridad"]},
+  {num:12,title:"El error que todas cometemos con la vitamina C",hook:"Si usas vitamina C y no ves resultados, es casi seguro por esto.",desarrollo:"Inestabilidad de la vit. C, diferencia entre fórmulas, importancia del envasado oscuro.",cta:"Guarda esto antes de comprar tu próxima vitamina C.",caption:"No es que no funcione. Es que no sabes usarla. Esto cambia hoy.",tags:["autoridad","curiosidad"]},
+  {num:13,title:"Lo que aprendí de mi piel que ojalá supiera con 30",hook:"Ojalá alguien me hubiera dicho esto hace 15 años.",desarrollo:"Reflexión íntima + consejos concretos: protección solar, hidratación, menos es más.",cta:"Comparte esto con alguien de 30 que quieras.",caption:"La sabiduría de la piel llega con el tiempo. Pero puede llegar antes.",tags:["emocional","viral"]},
+  {num:14,title:"Reacción: Lo que dice TikTok del skincare y la realidad",hook:"Vi este viral. Tuve que responder.",desarrollo:"Formato duet/respuesta. Analizar tendencia viral con criterio experto, humor y datos.",cta:"Guárdalo para la próxima vez que veas un hack viral.",caption:"No todo lo viral es verdad. Pero yo te lo filtro.",tags:["polemica","viral","autoridad"]},
+  {num:15,title:"Ingrediente estrella: Niacinamida",hook:"Un ingrediente que hace cuatro cosas a la vez y cuesta céntimos.",desarrollo:"Qué es, para qué sirve, cómo usarla, con qué combina y qué evitar.",cta:"Guarda esto. Lo vas a necesitar.",caption:"Niacinamida: la mejor empleada de tu rutina con el sueldo más bajo.",tags:["autoridad","curiosidad"]},
+  {num:16,title:"Por qué las mujeres de 40+ tienen la piel más bonita que a los 25",hook:"No es un mito. Es biología y decisiones.",desarrollo:"Autocuidado consciente, hidratación y sol evitado se acumulan. La piel madura bien cuidada brilla.",cta:"¿Cuántos años tienes y cómo te cuidas? Cuéntame.",caption:"A los 40 la piel empieza a contar tu historia. Que sea una buena historia.",tags:["emocional","autoridad","viral"]},
+  {num:17,title:"El sérum que cambió mi piel y cuesta menos de 15€",hook:"Probé sérums de 80, 120 y 200€. Ninguno me dio esto.",desarrollo:"Presentar el sérum con honestidad, leer ingredientes, explicar por qué funciona.",cta:"Guarda este video antes de tu próxima compra de sérum.",caption:"El mejor skincare no es el más caro. Es el que entiendes.",tags:["curiosidad","autoridad","viral"]},
+  {num:18,title:"Lo que nadie te dice sobre el protector solar en invierno",hook:"En invierno también envejeces. Sí, aunque no salga el sol.",desarrollo:"Radiación UVA presente todo el año, por qué el SPF es el único antiedad probado.",cta:"Si ya usas SPF todo el año, comenta una estrella ⭐",caption:"El mejor antiedad del mundo cuesta 8€ y se llama fotoprotector.",tags:["autoridad","curiosidad","viral"]},
+  {num:19,title:"Semana sin crema: experimento real",hook:"Me quité todas las cremas durante 7 días. Esto le pasó a mi piel.",desarrollo:"Diario visual de los 7 días. Observaciones reales. Conclusión matizada.",cta:"¿Te atreverías? Cuéntame en comentarios.",caption:"A veces el mejor cuidado es escuchar lo que la piel pide.",tags:["viral","curiosidad"]},
+  {num:20,title:"Top 3 errores de skincare que cometí durante años",hook:"Fui la primera en equivocarme. Así aprendo y así te enseño.",desarrollo:"Exfoliación excesiva, mezcla de activos incompatibles, skiping SPF. Con alternativas.",cta:"Guárdalo y comprueba si cometes alguno.",caption:"Los errores más caros no son los de dinero. Son los de hábito.",tags:["autoridad","emocional","viral"]},
+  {num:21,title:"El orden de la rutina importa más que los productos",hook:"Tienes productos increíbles. Pero si los aplicas mal, no funcionan.",desarrollo:"Orden correcto: limpieza, tónico, sérum, hidratante, SPF. Con comparativa visual.",cta:"Guarda esto como referencia de tu rutina.",caption:"La magia no está en los productos. Está en cómo los usas.",tags:["autoridad","curiosidad"]},
+  {num:22,title:"Reacción honesta a la tendencia skin cycling",hook:"Todo el mundo habla de skin cycling. Aquí mi opinión real.",desarrollo:"Qué es, base científica, versión adaptada para uso real.",cta:"¿Lo has probado? Cuéntame tu experiencia.",caption:"Las tendencias pasan. Los ingredientes que funcionan, quedan.",tags:["polemica","autoridad","curiosidad"]},
+  {num:23,title:"Por qué tu piel está irritada aunque uses productos suaves",hook:"Productos suaves, piel irritada. Aquí está el problema.",desarrollo:"Overload de productos, barrera cutánea, cómo simplificar la rutina.",cta:"Guarda esto si tu piel reacciona constantemente.",caption:"A veces la piel no necesita más. Necesita menos.",tags:["autoridad","curiosidad"]},
+  {num:24,title:"Colágeno oral: ¿funciona o es marketing?",hook:"Millones de mujeres lo toman. La ciencia dice esto.",desarrollo:"Estudios disponibles, biodisponibilidad, alternativas alimentarias, conclusión honesta.",cta:"¿Tú lo tomas? Cuéntame en comentarios.",caption:"La verdad sobre el colágeno es más interesante que el marketing.",tags:["polemica","autoridad","curiosidad"]},
+  {num:25,title:"Mi rutina de noche real: lo que hago cuando nadie me ve",hook:"La rutina de noche es donde ocurre la magia. Aquí la mía real.",desarrollo:"Reel íntimo, luz cálida, voz tranquila. Cada paso sin prisa.",cta:"¿Cuál es tu momento favorito de tu rutina?",caption:"La noche es tuya. Úsala.",tags:["emocional","viral"]},
+  {num:26,title:"Lo que me dijo una dermatóloga que cambió mi rutina",hook:"Una sola consulta me hizo tirar la mitad de mis productos.",desarrollo:"Anécdota real, consejos recibidos, lo que cambió y por qué funcionó.",cta:"¿Has ido alguna vez al dermatólogo? ¿Qué te dijeron?",caption:"A veces la mejor inversión en tu piel es 30 minutos con quien sabe.",tags:["autoridad","emocional"]},
+  {num:27,title:"Piel de 50: cómo mi madre me enseñó más que cualquier curso",hook:"Mi madre tiene 72 años. Su piel me tiene alucinada.",desarrollo:"Historia personal sobre rituales sencillos, constantes, sin excesos. Lecciones atemporales.",cta:"¿Qué aprendiste de skincare de tu madre o abuela?",caption:"La sabiduría más antigua de la piel no vino de un laboratorio.",tags:["emocional","viral"]},
+  {num:28,title:"3 activos que no deberías mezclar nunca",hook:"Hay combinaciones que irritan, queman y dañan la barrera. Las más comunes.",desarrollo:"Retinol + vitamina C, AHA + retinol, el debate de vit C + niacinamida.",cta:"Guarda esto. Es información que tu piel necesita.",caption:"En skincare, más no es más. A veces es un error.",tags:["autoridad","curiosidad","viral"]},
+  {num:29,title:"Por qué dejé de comprar cremas antiedad",hook:"Gasté miles de euros en cremas antiedad. Hasta que entendí algo.",desarrollo:"El antiedad es marketing, los activos probados son pocos: retinol, SPF, vit C.",cta:"¿Sigues buscando la crema milagrosa? Cuéntame.",caption:"No hay milagros en botes. Hay ingredientes. Y constancia.",tags:["polemica","autoridad","emocional"]},
+  {num:30,title:"El antes y después que nadie muestra: piel real a los 45",hook:"Estoy cansada de los befores y afters de mentira. Aquí el mío real.",desarrollo:"Foto real con luz natural, sin filtro, evolución de 12 meses de rutina consistente.",cta:"¿Te reconoces en esto? Etiqueta a alguien que necesita verlo.",caption:"La piel real es revolucionaria. Muéstrala.",tags:["emocional","viral","autoridad"]},
+];
+
+const captions=[
+  {title:"Caption 1 — La primera línea que detiene el scroll",body:`Llevo 20 años estudiando cosmética.\nY el mayor error que veo cada día es uno solo.\n\nComprar cremas por el precio.\n\nEl precio no hidrata.\nEl precio no regenera.\nEl precio no activa el colágeno.\n\nLos ingredientes sí.\n\nEsta semana te enseño a leer etiquetas.\nPorque la información es el mejor cosmético que existe.\n\nGuarda este post. Tu piel lo va a agradecer. 💛`,techniques:["Autoridad directa","Contraste precio/ingrediente","CTA de guardado"]},
+  {title:"Caption 2 — La identidad tribal",body:`A las mujeres de más de 40 nos han vendido una mentira.\n\nQue la edad es un declive.\nQue la piel "ya no da más de sí".\nQue el cuidado intensivo es solo para las jóvenes.\n\nMentira.\nMentira.\nMentira.\n\nLa piel responde a los cuidados a cualquier edad.\nLo que necesita es que alguien te enseñe cómo.\n\nEso es lo que hago aquí.\n\n¿Llevas más de 40 y estás empezando a cuidarte? Cuéntame. 👇`,techniques:["Identidad tribal","Mito refutado","Invitación a comunidad"]},
+  {title:"Caption 3 — El gancho de la verdad incómoda",body:`Nadie te lo dice porque les conviene que no lo sepas.\n\nLa crema más cara de la farmacia puede tener los mismos activos que una de €12.\n\nNo siempre. Pero más veces de las que crees.\n\nLa diferencia suele estar en:\nEl envase.\nEl marketing.\nLa fragancia.\nY el margen de beneficio.\n\nAprende a leer ingredientes.\nEs la habilidad más poderosa que puedes tener para tu piel.\n\nGuarda esto y comparte con alguien que gaste demasiado en cremas. 💸`,techniques:["Verdad incómoda","Lista de diferencias","CTA guardado+compartido"]},
+  {title:"Caption 4 — La vulnerabilidad estratégica",body:`Voy a contarte algo que no suelo contar.\n\nDurante años escondí mi piel.\nSin maquillaje me sentía expuesta.\nComo si la piel "imperfecta" fuera un defecto de carácter.\n\nHasta que entendí algo:\n\nMi piel cuenta mi historia.\nLas marcas de haber vivido.\nDe haberme reído mucho.\nDe haber dormido poco algunas temporadas.\nDe haber sobrevivido cosas.\n\nAhora la cuido.\nNo para esconderla.\nSino porque merece atención y amor.\n\n¿Tú también pasaste por esto? 🌿`,techniques:["Vulnerabilidad real","Transformación personal","Pregunta de resonancia"]},
+  {title:"Caption 5 — El desmontaje del mito viral",body:`Voy a decirte algo que te va a ahorrar dinero.\n\nEl contorno de ojos no es magia.\nNo tiene ingredientes especiales que no estén en tu sérum.\n\nEn la mayoría de casos, la diferencia es:\nTextura más ligera.\nEnvase más pequeño.\nPrecio más alto.\n\n¿La alternativa? Tu propio sérum aplicado con cuidado.\n\nPero hay excepciones. Y te las cuento.\nPorque aquí no generalizo: matizo.\n\nGuarda esto antes de tu próxima compra. 🔖`,techniques:["Mito parcial","Matiz experto","CTA pre-compra"]},
+  {title:"Caption 6 — La promesa de transformación",body:`Hace un año mi piel estaba apagada.\nSin brillo. Sin firmeza. Sin vida.\n\nNo fue una crema milagrosa lo que cambió las cosas.\nFue entender que mi piel necesitaba constancia, no magia.\n\n12 meses después:\nMisma piel. Diferentes hábitos. Otro resultado.\n\nSi estás empezando, esto es lo que me hubiera gustado saber:\nElige pocos productos. Úsalos bien. No los cambies cada semana.\n\nEl tiempo es tu mejor ingrediente activo.\n\n¿En qué punto de tu proceso estás tú? 💛`,techniques:["Antes/después real","Desmitificación","CTA de comunidad"]},
+  {title:"Caption 7 — La polémica educada",body:`Esta semana alguien me escribió enfadada porque dije que su crema de €150 no valía lo que costaba.\n\nAsí que voy a explicarlo con calma.\n\nEl precio de una crema lo determina:\n20% los ingredientes\n80% el marketing, el envase, la campaña, la modelo y el punto de venta\n\nEso no significa que sea mala.\nSignifica que puedes encontrar lo mismo por mucho menos si sabes leer etiquetas.\n\n¿Prefieres que te cuente la verdad o lo que quieres escuchar?\n\nYo elijo la verdad. Siempre. 🔬`,techniques:["Polémica con calma","Transparencia radical","Pregunta directa"]},
+  {title:"Caption 8 — El momento cotidiano que conecta",body:`Son las 7:14 de la mañana.\nEl café aún humea.\nNadie ha dicho todavía nada.\n\nY yo, delante del espejo, con mi sérum entre las manos.\n\n8 minutos.\nSolo para mí.\n\nNo es vanidad.\nEs el momento del día en que decido que importo.\n\nQue mi piel merece atención.\nQue yo merezco atención.\n\n¿Tú tienes un momento así?\nCuéntame cuál es. Porque lo necesitamos todas. 🌿`,techniques:["Micro-momento real","Reencuadre del autocuidado","Pregunta de comunidad"]},
+  {title:"Caption 9 — La autoridad sin arrogancia",body:`Me preguntan mucho: ¿por qué debería fiarse de lo que dices?\n\nRespuesta honesta:\n\nNo tienes por qué.\n\nLo que sí puedo decirte es que llevo más de 20 años estudiando cosmética.\nQue no vendo productos.\nQue cuando no sé algo, lo digo.\nQue cuando me equivoco, lo reconozco.\n\nMi objetivo no es que me creas.\nEs que aprendas a entender tu piel.\n\nPara no depender de nadie. Ni de mí.\n\nEso es lo que llamo autoridad real. 🔬`,techniques:["Autoridad vulnerable","Anti-gurú","Empoderamiento del lector"]},
+  {title:"Caption 10 — El reto a la audiencia",body:`Quiero que hagas algo esta semana.\n\nCoge tu crema hidratante favorita.\nDa la vuelta al bote.\nLee la lista de ingredientes.\n\n¿Está el agua (aqua) entre los primeros cinco?\n¿Hay algún activo que reconozcas?\n¿Sabes para qué sirve lo que estás poniendo en tu piel?\n\nSi la respuesta a alguna de estas preguntas es no, guarda este post.\n\nEsta semana te enseño a leer etiquetas desde cero.\nSin tecnicismos. Sin complicaciones. Solo claridad.\n\n¿Empezamos? 💛`,techniques:["Microacción inmediata","Loop abierto","Promesa de serie"]},
+  {title:"Caption 11 — Desmontando el mito de los 50+",body:`Alguien me escribió: "A los 52, ¿para qué cuidarme la piel? Ya es tarde."\n\nMe quedé sin palabras.\n\nY después pensé: cuántas mujeres creen eso.\nQue el cuidado tiene fecha de caducidad.\nQue llegar a cierta edad es rendirse.\n\nLa piel responde a los cuidados a cualquier edad.\nLos estudios clínicos lo demuestran.\nLa biología lo explica.\n\nNunca es tarde para empezar una rutina.\nPara hidratarte.\nPara protegerte del sol.\nPara tratarte bien.\n\nEl mejor momento para empezar fue hace 10 años.\nEl segundo mejor momento es hoy.\n\n¿Tienes una amiga que cree que ya es tarde?\nMándale este post. 💛`,techniques:["Mito + refutación","Urgencia positiva","CTA de compartido misionero"]},
+  {title:"Caption 12 — El ritual como momento sagrado",body:`Hay quienes tienen meditación.\nOtras tienen yoga.\nOtras tienen su café de las 7 en silencio.\n\nYo tengo mi rutina de piel.\n\nSon 8 minutos en los que el mundo espera.\nEl móvil espera.\nLas notificaciones esperan.\n\nSon 8 minutos donde la única persona que importa soy yo.\n\nNo lo llamo vanidad.\nLo llamo higiene mental.\n\nLa constancia de ese pequeño ritual cambió la manera en que llegué al resto del día.\nMás centrada.\nMás presente.\nMás mía.\n\n¿Tienes un ritual así?\nCuéntame cuál es el tuyo. 🌿`,techniques:["Reencuadre del ritual","Universalidad de la experiencia","Pregunta de comunidad"]},
+];
+
+const weekPlan=[
+  {day:"Lunes",emoji:"🔬",focus:"Autoridad",reel:"Ingrediente estrella — formato educativo 30 seg con texto en pantalla",carrusel:"7 slides: Todo lo que necesitas saber sobre [ingrediente]",stories:"Poll: ¿Conoces este ingrediente? + Quiz + DM abierto"},
+  {day:"Martes",emoji:"🎬",focus:"Entretenimiento",reel:"Reacción a tendencia viral — 15-20 seg con humor y autoridad",carrusel:null,stories:"Countdown a publicación + BTS del video"},
+  {day:"Miércoles",emoji:"⭐",focus:"Prueba Social",reel:null,carrusel:"8 slides: Testimonios reales + análisis experto",stories:"Caja de preguntas: Pregúntame sobre tu piel + Respuestas en video"},
+  {day:"Jueves",emoji:"🎭",focus:"Entretenimiento + Conversión",reel:"Reel de tendencia adaptada — máx. 20 seg, audio viral + expertise",carrusel:null,stories:"Live anunciado + Poll: ¿Qué tema quieres? + Encuesta"},
+  {day:"Viernes",emoji:"💫",focus:"Conversión Suave",reel:"Rutina completa en tiempo real, sin cortes, con voz en off",carrusel:"5 slides: Los productos que uso y por qué",stories:"Unboxing + Review express + CTA a bio"},
+  {day:"Sábado",emoji:"🌿",focus:"Detrás de Cámaras",reel:"Vlog íntimo: Mi sábado de autocuidado",carrusel:null,stories:"Rutina relajada + preguntas abiertas + contenido personal"},
+  {day:"Domingo",emoji:"💛",focus:"Comunidad + Reflexión",reel:null,carrusel:"Carrusel motivacional: Lo que aprendí esta semana",stories:"Recap semanal + Agradecimiento + Anticipo siguiente semana"},
+];
+
+const frases=[
+  '"Las mujeres que brillan a los 40 no encontraron la fórmula perfecta. Aprendieron a confiar en la suya."',
+  '"Tu piel tiene memoria. Cada gesto de cuidado queda guardado."',
+  '"No se trata de parecer de 25. Se trata de sentirte de maravilla hoy."',
+  '"La constancia supera a cualquier ingrediente milagroso."',
+  '"Cuidarte no es vanidad. Es respeto a ti misma."',
+  '"La mejor versión de ti no fue la de 25. Es la de ahora."',
+  '"8 minutos al día. Para ti. Para nadie más."',
+  '"El mejor antiedad del mundo se llama constancia."',
+];
+
+let ideasData=[...ideas], fraseIdx=0, deferredPrompt=null;
+
+// ── RELOJ ──
+function updateClock(){
+  const now=new Date();
+  const h=now.getHours().toString().padStart(2,'0');
+  const m=now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('clock').textContent=h+':'+m;
+}
+updateClock(); setInterval(updateClock,60000);
+
+// ── RENDER ──
+function tagLabel(t){
+  return {emocional:'💗 Emocional',autoridad:'🔬 Autoridad',polemica:'🔥 Polémica',curiosidad:'🧩 Curiosidad',viral:'⚡ Viral'}[t]||t;
+}
+
+function renderIdeas(){
+  document.getElementById('ideas-list').innerHTML=ideasData.map(v=>`
+    <div class="idea-card" id="ic-${v.num}">
+      <div class="idea-num">VIDEO ${v.num}</div>
+      <h4>${v.title}</h4>
+      <div class="idea-hook">"${v.hook}"</div>
+      <div class="idea-tags-row">${v.tags.map(t=>`<span class="itag t-${t}">${tagLabel(t)}</span>`).join('')}</div>
+      <button class="expand-btn" onclick="toggleIdea(${v.num})">Ver detalles ↓</button>
+      <div class="idea-detail">
+        <div class="detail-row"><div class="detail-lbl">🎣 Gancho</div><div class="detail-val">${v.hook}</div></div>
+        <div class="detail-row"><div class="detail-lbl">📹 Desarrollo</div><div class="detail-val">${v.desarrollo}</div></div>
+        <div class="detail-row"><div class="detail-lbl">📣 CTA</div><div class="detail-val">${v.cta}</div></div>
+        <div class="detail-row">
+          <div class="detail-lbl">✍️ Caption</div>
+          <div class="caption-preview">${v.caption}</div>
+          <div class="copy-cap"><button class="copy-cap-btn" onclick="copyText(event,'${v.caption.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">Copiar caption</button></div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleIdea(num){
+  const card=document.getElementById('ic-'+num);
+  const open=card.classList.contains('open');
+  document.querySelectorAll('.idea-card.open').forEach(c=>{c.classList.remove('open');c.querySelector('.expand-btn').textContent='Ver detalles ↓'});
+  if(!open){card.classList.add('open');card.querySelector('.expand-btn').textContent='Cerrar ↑';card.scrollIntoView({behavior:'smooth',block:'nearest'})}
+}
+
+function searchIdeas(q){
+  document.querySelectorAll('.idea-card').forEach(c=>{
+    const match=c.querySelector('h4').textContent.toLowerCase().includes(q.toLowerCase())||c.querySelector('.idea-hook').textContent.toLowerCase().includes(q.toLowerCase());
+    c.style.display=match?'block':'none';
+  });
+}
+
+function filterTag(tag,btn){
+  document.querySelectorAll('.ftag').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ideasData=tag==='all'?[...ideas]:ideas.filter(v=>v.tags.includes(tag));
+  renderIdeas();
+}
+
+function renderCaptions(){
+  document.getElementById('caps-list').innerHTML=captions.map((c,i)=>`
+    <div class="cap-card">
+      <div class="cap-title">${c.title}</div>
+      <div class="cap-body">${c.body}</div>
+      <div class="cap-techniques">${c.techniques.map(t=>`<span class="tech-badge">${t}</span>`).join('')}</div>
+      <div class="cap-copy"><button class="cap-copy-btn" onclick="copyCaption(event,${i},this)">Copiar texto</button></div>
+    </div>`).join('');
+}
+
+function copyCaption(e,idx,btn){
+  e.stopPropagation();
+  navigator.clipboard.writeText(captions[idx].body).then(()=>{
+    btn.textContent='✓ Copiado';btn.classList.add('done');
+    setTimeout(()=>{btn.textContent='Copiar texto';btn.classList.remove('done')},2000);
+  }).catch(()=>showToast('✓ Copiado'));
+}
+
+function copyText(e,txt){
+  e.stopPropagation();
+  navigator.clipboard.writeText(txt).then(()=>showToast('✓ Copiado al portapapeles')).catch(()=>showToast('✓ Copiado'));
+}
+
+function renderPlan(){
+  document.getElementById('plan-body').innerHTML=weekPlan.map(d=>`
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-emoji">${d.emoji}</div>
+        <div class="day-info"><h4>${d.day}</h4><span>${d.focus}</span></div>
+      </div>
+      <div class="content-chips">
+        ${d.reel?`<div class="chip chip-reel"><div class="chip-type">🎬 Reel</div><div class="chip-text">${d.reel}</div></div>`:''}
+        ${d.carrusel?`<div class="chip chip-carrusel"><div class="chip-type">📊 Carrusel</div><div class="chip-text">${d.carrusel}</div></div>`:''}
+        <div class="chip chip-stories"><div class="chip-type">📱 Stories</div><div class="chip-text">${d.stories}</div></div>
+      </div>
+    </div>`).join('');
+}
+
+// ── NAVEGACIÓN ──
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const map={'scr-home':0,'scr-ideas':1,'scr-captions':2,'scr-plan':3,'scr-perfil':4};
+  const navItems=document.querySelectorAll('.navitem');
+  navItems.forEach(n=>n.classList.remove('active'));
+  if(map[id]!==undefined) navItems[map[id]].classList.add('active');
+}
+
+function navTo(id,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).scrollTop=0;
+}
+
+// ── UTILS ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function nuevaIdea(){
+  fraseIdx=(fraseIdx+1)%frases.length;
+  document.getElementById('idea-rotativa').textContent=frases[fraseIdx];
+}
+
+// ── PWA INSTALL ──
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Banner desactivado: no mostrar aviso automático de instalación.
+});
+
+function triggerInstall(){
+  hideBanner();
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(r=>{
+      if(r.outcome==='accepted') showToast('✓ App instalada correctamente');
+      deferredPrompt=null;
+    });
+  } else {
+    showToast('Usa "Añadir a pantalla de inicio" en tu navegador');
+  }
+}
+
+function hideBanner(){
+  document.getElementById('install-banner').classList.remove('show');
+}
+
+window.addEventListener('appinstalled', ()=>showToast('✓ McB instalada en tu móvil'));
+
+// ── SERVICE WORKER ──
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js')
+      .then(r=>console.log('SW registrado:', r.scope))
+      .catch(e=>console.log('SW error:', e));
+  });
+}
+
+// ── INIT ──
+renderIdeas();
+renderCaptions();
+renderPlan();
+</script>
+</body>
+</html>

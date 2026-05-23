@@ -1,0 +1,55 @@
+{
+  "name": "McB — Que publico hoy",
+  "short_name": "McB",
+  "description": "Tu studio de contenido viral para Instagram",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3A2728",
+  "theme_color": "#3A2728",
+  "lang": "es",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+  ],
+  "categories": ["lifestyle", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Ideas Virales",
+      "short_name": "Ideas",
+      "url": "./index.html#ideas",
+      "description": "Ver ideas de contenido"
+    },
+    {
+      "name": "Captions",
+      "short_name": "Captions",
+      "url": "./index.html#captions",
+      "description": "Ver captions listos"
+    },
+    {
+      "name": "Plan Semanal",
+      "short_name": "Plan",
+      "url": "./index.html#plan",
+      "description": "Ver plan de la semana"
+    }
+  ]
+}
